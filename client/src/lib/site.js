@@ -1,0 +1,1 @@
+export const site={name:'Aditya Jewellers',phone:'+91 98765 43210',whatsapp:'919876543210',email:'hello@adityajewellers.in',instagram:'adityajewellers',address:'Your showroom address, Rajasthan, India',hours:'Mon–Sun · 10:00 AM – 8:30 PM',mapQuery:'Jewellery showroom Rajasthan India'};

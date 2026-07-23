@@ -1,0 +1,14 @@
+{
+  "name": "aditya-jewellers",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": ["client", "server"],
+  "scripts": {
+    "dev": "concurrently --names web,api --prefix-colors magenta,cyan \"npm run dev --workspace client\" \"npm run dev --workspace server\"",
+    "build": "npm run build --workspace client",
+    "start": "npm run start --workspace server",
+    "test": "npm run test --workspace server",
+    "lint:syntax": "node --check server/src/server.js"
+  },
+  "devDependencies": {"concurrently": "^9.2.4"}
+}

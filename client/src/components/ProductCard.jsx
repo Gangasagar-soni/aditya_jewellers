@@ -1,0 +1,1 @@
+import {Link} from 'react-router-dom'; export default function ProductCard({item}){return <Link className="product-card" to={`/jewellery/${item.slug}`}><div><img src={item.images?.[0]} alt={item.name} loading="lazy"/></div><small>{item.metalType} · {item.category?.name}</small><h3>{item.name}</h3><p>{item.weight} g</p></Link>}

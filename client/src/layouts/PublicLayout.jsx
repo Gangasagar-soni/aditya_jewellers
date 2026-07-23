@@ -1,0 +1,1 @@
+import {Outlet} from 'react-router-dom'; import Navbar from '../components/Navbar'; import {site} from '../lib/site'; export default function PublicLayout(){return <><Navbar/><main><Outlet/></main><footer><b>{site.name}</b><span>{site.address}</span><span>© {new Date().getFullYear()} · Timeless craftsmanship</span></footer></>}

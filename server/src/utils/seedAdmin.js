@@ -1,0 +1,1 @@
+import bcrypt from 'bcrypt'; import Admin from '../models/Admin.js'; export async function seedAdmin(email,password){if(await Admin.findOne({email}))return;await Admin.create({email,password:await bcrypt.hash(password,12)});console.log('Initial administrator created')}

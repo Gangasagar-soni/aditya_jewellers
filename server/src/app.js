@@ -1,0 +1,31 @@
+import express from 'express';
+import helmet from 'helmet';
+import cors from 'cors';
+import compression from 'compression';
+import rateLimit from 'express-rate-limit';
+import morgan from 'morgan';
+import { env } from './config/env.js';
+import authRoutes from './routes/authRoutes.js';
+import categoryRoutes from './routes/categoryRoutes.js';
+import jewelleryRoutes from './routes/jewelleryRoutes.js';
+import rateRoutes from './routes/rateRoutes.js';
+import { notFound, errorHandler } from './middleware/error.js';
+
+const app = express();
+app.set('trust proxy', 1);
+app.disable('x-powered-by');
+app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
+app.use(cors({ origin: env.clientUrls, methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'] }));
+app.use(compression());
+app.use(express.json({ limit: '1mb' }));
+app.use(morgan(env.nodeEnv === 'production' ? 'combined' : 'dev'));
+app.use('/api', rateLimit({ windowMs: 15 * 60 * 1000, limit: 300, standardHeaders: 'draft-8', legacyHeaders: false }));
+app.use('/api/auth', rateLimit({ windowMs: 15 * 60 * 1000, limit: 10, standardHeaders: 'draft-8', legacyHeaders: false }), authRoutes);
+app.use('/api/categories', categoryRoutes);
+app.use('/api/jewellery', jewelleryRoutes);
+app.use('/api/rates', rateRoutes);
+app.get('/api/health', (req, res) => res.json({ status: 'ok', environment: env.nodeEnv }));
+app.use(notFound);
+app.use(errorHandler);
+
+export default app;

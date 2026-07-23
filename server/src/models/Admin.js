@@ -1,0 +1,1 @@
+import mongoose from 'mongoose'; import bcrypt from 'bcrypt'; const schema=new mongoose.Schema({email:{type:String,unique:true,required:true,lowercase:true,trim:true},password:{type:String,required:true,select:false}},{timestamps:true}); schema.methods.comparePassword=function(p){return bcrypt.compare(p,this.password)}; export default mongoose.model('Admin',schema);

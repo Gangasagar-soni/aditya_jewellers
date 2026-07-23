@@ -1,0 +1,1 @@
+import {Router} from 'express'; import {body} from 'express-validator'; import {login} from '../controllers/authController.js'; const r=Router();r.post('/login',[body('email').isEmail(),body('password').isLength({min:8})],login);export default r;
