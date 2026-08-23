@@ -19,6 +19,7 @@ app.use(cors({ origin: env.clientUrls, methods: ['GET', 'POST', 'PUT', 'PATCH', 
 app.use(compression());
 app.use(express.json({ limit: '1mb' }));
 app.use(morgan(env.nodeEnv === 'production' ? 'combined' : 'dev'));
+app.get('/', (req, res) => res.json({ service: 'aditya-jewellers-api', status: 'ok' }));
 app.use('/api', rateLimit({ windowMs: 15 * 60 * 1000, limit: 300, standardHeaders: 'draft-8', legacyHeaders: false }));
 app.use('/api/auth', rateLimit({ windowMs: 15 * 60 * 1000, limit: 10, standardHeaders: 'draft-8', legacyHeaders: false }), authRoutes);
 app.use('/api/categories', categoryRoutes);
