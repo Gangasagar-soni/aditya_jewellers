@@ -1,35 +1,179 @@
 # Aditya Jewellers
 
-A mobile-first public jewellery catalogue and a private administrator workspace. It contains no customer account, basket, or payment feature.
+Mobile-first jewellery catalogue with a protected admin workspace for managing categories and stock.
 
-## Architecture
+## Features
+
+- Public catalogue with category, metal and product detail pages
+- Admin login and protected dashboard
+- Add, edit and delete jewellery items
+- Multiple image uploads through Cloudinary
+- MongoDB persistence through Mongoose
+- Gold and silver rate widget
+
+## Project structure
 
 ```text
-client/     React + Vite public catalogue and protected admin interface
-server/     Express API, MongoDB models, controllers, services and middleware
+client/     React + Vite frontend
+server/     Express API and MongoDB backend
 ```
 
-The root is an npm workspace. The browser communicates only with `/api`; Vite proxies this route locally and a reverse proxy should forward it in production.
+The root project uses npm workspaces. The frontend calls `/api` locally through the Vite proxy and uses `VITE_API_BASE_URL` in production.
+
+## Requirements
+
+- Node.js 18 or newer
+- MongoDB Atlas or another MongoDB deployment
+- Cloudinary account for image uploads
 
 ## Local setup
 
-1. Copy [server/.env.example](server/.env.example) to `server/.env` and set MongoDB, JWT and Cloudinary credentials.
-2. Optionally copy [client/.env.example](client/.env.example) to `client/.env`.
-3. Run `npm install` from the repository root.
-4. Create the first administrator: `npm run seed:admin --workspace server -- admin@example.com a-strong-password`.
-5. Start both services: `npm run dev`.
+Install dependencies from the repository root:
 
-Client: `http://localhost:5173` · API: `http://localhost:5000/api/health`.
+```bash
+npm install
+```
 
-## Deployment checklist
+Create `server/.env` with:
 
-- Use MongoDB Atlas or a managed MongoDB deployment with restricted network access.
-- Set a unique 32+ character `JWT_SECRET`, `NODE_ENV=production`, and an exact comma-separated `CLIENT_URL` allowlist.
-- Configure Cloudinary before enabling catalogue uploads.
-- Serve the `client/dist` output through HTTPS and proxy `/api` to the Express process.
-- Replace the placeholder values in [client/src/lib/site.js](client/src/lib/site.js).
-- Configure `METAL_RATES_API_URL` and map its response in `server/src/services/rateService.js` for your chosen Indian rate provider. The fallback is intentionally marked and must not be treated as a live market quote.
+```env
+NODE_ENV=development
+PORT=5000
+MONGODB_URI=mongodb+srv://USERNAME:PASSWORD@cluster.mongodb.net/aditya_jewellers
+JWT_SECRET=replace-with-a-random-secret-at-least-32-characters
+JWT_EXPIRES_IN=8h
+CLIENT_URL=http://localhost:5173
+CLOUDINARY_CLOUD_NAME=your-cloud-name
+CLOUDINARY_API_KEY=your-api-key
+CLOUDINARY_API_SECRET=your-api-secret
+```
 
-## Security model
+Start the frontend and backend together:
 
-Only `/admin/login` is an authentication screen. Public routes contain no account flow. Admin passwords are bcrypt hashes; protected API routes require a short-lived Bearer JWT. Request validation, security headers, origin allowlisting, compression, rate limits, upload bounds, and centralized error handling are included.
+```bash
+npm run dev
+```
+
+Open `http://localhost:5173`. The API health check is available at `http://localhost:5000/api/health`.
+
+## Create the first admin
+
+Create an administrator once using the same MongoDB connection configured for the backend:
+
+```bash
+npm run seed:admin --workspace server -- admin@example.com "YourStrongPassword123!"
+```
+
+The creation script requires a password with at least 12 characters. Sign in at `/admin/login`.
+
+## Deploy on Render
+
+Deploy the backend and frontend as two separate Render services connected to this repository.
+
+### Backend Web Service
+
+Create a Render **Web Service** with:
+
+```text
+Root Directory: server
+Build Command: npm install
+Start Command: npm start
+Health Check Path: /api/health
+```
+
+Add these environment variables:
+
+```env
+NODE_ENV=production
+MONGODB_URI=mongodb+srv://USERNAME:PASSWORD@cluster.mongodb.net/aditya_jewellers
+JWT_SECRET=replace-with-a-random-secret-at-least-32-characters
+JWT_EXPIRES_IN=8h
+CLIENT_URL=https://YOUR-FRONTEND.onrender.com
+CLOUDINARY_CLOUD_NAME=your-cloud-name
+CLOUDINARY_API_KEY=your-api-key
+CLOUDINARY_API_SECRET=your-api-secret
+```
+
+Test the API after deployment:
+
+```text
+https://YOUR-BACKEND.onrender.com/api/health
+```
+
+### Frontend Static Site
+
+Create a Render **Static Site** with:
+
+```text
+Root Directory: client
+Build Command: npm install && npm run build
+Publish Directory: dist
+```
+
+Add this environment variable:
+
+```env
+VITE_API_BASE_URL=https://YOUR-BACKEND.onrender.com/api
+```
+
+Add a Render rewrite so React Router works when a nested page is refreshed:
+
+```text
+Source: /*
+Destination: /index.html
+Action: Rewrite
+```
+
+After Render creates the frontend URL, update the backend `CLIENT_URL` to that exact URL and redeploy the backend. Do not add a trailing slash.
+
+## Add stock from a mobile phone
+
+1. Open `https://YOUR-FRONTEND.onrender.com/admin/login`.
+2. Sign in with the admin account.
+3. Open **Jewellery** and select **Add Jewellery**.
+4. Select photos from the phone gallery or camera.
+5. Enter the item name, category, metal type and weight.
+6. Submit the form and wait for the upload confirmation.
+
+Add the admin page to the phone home screen for quick access. In Chrome use **Menu > Add to Home screen**. In Safari use **Share > Add to Home Screen**.
+
+## Troubleshooting
+
+### CORS error
+
+Set the backend variable to the exact frontend origin, without a trailing slash:
+
+```env
+CLIENT_URL=https://YOUR-FRONTEND.onrender.com
+```
+
+Save the variable and redeploy the backend.
+
+### Frontend cannot fetch data
+
+Confirm that the frontend variable includes `/api`:
+
+```env
+VITE_API_BASE_URL=https://YOUR-BACKEND.onrender.com/api
+```
+
+Redeploy the frontend after changing it because Vite embeds environment variables during the build.
+
+### Images do not appear
+
+Confirm all three Cloudinary variables are configured on the backend. Existing products with missing image URLs must be uploaded again.
+
+### Backend says route not found
+
+Use `/api/health`, `/api/categories` or `/api/jewellery`. The backend root `/` only confirms that the service is running.
+
+## Useful commands
+
+```bash
+npm run dev
+npm run build
+npm test
+npm run seed:admin --workspace server -- admin@example.com "YourStrongPassword123!"
+```
+
+Never commit `.env` files or expose `JWT_SECRET` and Cloudinary secrets in frontend variables.
