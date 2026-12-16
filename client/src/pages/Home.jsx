@@ -1,6 +1,5 @@
 import { Helmet } from "react-helmet-async";
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
 import { get } from "../lib/api";
 import CategoryGrid from "../components/CategoryGrid";
@@ -28,11 +27,7 @@ export default function Home() {
         <div className="velvet" />
         <div className="gold-line one" />
         <div className="gold-line two" />
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="hero-copy"
-        >
+        <div className="hero-copy hero-enter">
           <p className="eyebrow">Since 2025 · 238, Subham Nagar, Hingna Road, Nagpur,Maharashtra</p>
           <h1>
             Crafted to become
@@ -50,7 +45,7 @@ export default function Home() {
           <Link className="button" to="/catalogue">
             Explore the collection
           </Link>
-        </motion.div>
+        </div>
         <div
           className="hero-model"
           aria-label="Luxury jewellery editorial artwork"

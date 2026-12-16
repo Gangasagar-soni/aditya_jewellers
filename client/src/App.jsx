@@ -1,9 +1,9 @@
 import { lazy, Suspense } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
+import Home from "./pages/Home";
 import PublicLayout from "./layouts/PublicLayout";
 import AdminLayout from "./layouts/AdminLayout";
-const Home = lazy(() => import("./pages/Home")),
-  Catalogue = lazy(() => import("./pages/Catalogue")),
+const Catalogue = lazy(() => import("./pages/Catalogue")),
   Detail = lazy(() => import("./pages/Detail")),
   Contact = lazy(() => import("./pages/Contact")),
   Location = lazy(() => import("./pages/Location")),
